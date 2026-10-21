@@ -247,31 +247,28 @@ Rcpp::List forecast_bsvars (
       if ( nonf_no == N ) {
         try {
           draw        = mvnrnd( out_forecast_mean.slice(s).col(h), Sigma );
-        } 
+        }
         catch (std::logic_error &e) {break;}
         catch (std::runtime_error &e) {break;}
       } else {
         try {
           draw        = mvnrnd_cond( cond_forecast_h, out_forecast_mean.slice(s).col(h), Sigma );   // does not work if cond_fc_h is all nan
-        } 
+        }
         catch (std::logic_error &e) {break;}
         catch (std::runtime_error &e) {break;}
       } // END if nonf_no
-      out_forecast.slice(s).col(h) = draw;
       
+      out_forecast.slice(s).col(h) = draw;
       
       if ( h != horizon - 1 ) {
         if ( do_exog ) {
-          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.subvec(N, K - 1 - d), trans(exogenous_forecast.row(h + 1)) );
+          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.head(K - 1 - d - N), Xt.subvec(K - 1 - d, K - 1 - d), trans(exogenous_forecast.row(h + 1)) );
         } else {
-          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.subvec(N, K - 1) );
+          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.head(K - 1 - N), Xt.tail(1) );
         }
-      } // END if h
-      
+      }
     } // END h loop
-    
     out_forecast_cov(s) = SigmaT;
-    
   } // END s loop
   
   return List::create(
