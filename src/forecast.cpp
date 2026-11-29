@@ -261,11 +261,17 @@ Rcpp::List forecast_bsvars (
       
       
       if ( h != horizon - 1 ) {
-        if ( do_exog ) {
-          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.subvec(N, K - 1 - d), trans(exogenous_forecast.row(h + 1)) );
-        } else {
-          Xt          = join_cols( out_forecast.slice(s).col(h), Xt.subvec(N, K - 1) );
+        const int lag_len = do_exog ? (K - 1 - d) : (K - 1);
+        vec Xt_next(K);
+        Xt_next.subvec(0, N - 1) = out_forecast.slice(s).col(h);
+        if ( lag_len > N ) {
+          Xt_next.subvec(N, lag_len - 1) = Xt.subvec(0, lag_len - N - 1);
         }
+        Xt_next(lag_len) = Xt(lag_len);
+        if ( do_exog ) {
+          Xt_next.subvec(lag_len + 1, K - 1) = trans(exogenous_forecast.row(h + 1));
+        }
+        Xt = Xt_next;
       } // END if h
       
     } // END h loop
