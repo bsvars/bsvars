@@ -12,9 +12,16 @@
 #' @param standardise a logical value. If \code{TRUE}, the impulse responses are standardised 
 #' so that the variables' own shocks at horizon 0 are equal to 1. Otherwise, the parameter estimates 
 #' determine this magnitude.
+#' @param cumulative a logical value. If \code{TRUE}, the cumulative impulse 
+#' responses are returned, that is, for each posterior draw, the impulse 
+#' responses summed over horizons from 0 to \code{h}. For variables in first 
+#' differences, these are the impulse responses of their levels. Standardisation 
+#' with \code{standardise = TRUE} applies at horizon 0 before cumulating.
 #' 
 #' @return An object of class PosteriorIR, that is, an \code{NxNx(horizon+1)xS} array with attribute PosteriorIR 
-#' containing \code{S} draws of the impulse responses.
+#' containing \code{S} draws of the impulse responses. If \code{cumulative = TRUE}, 
+#' the array contains the draws of the cumulative impulse responses and has the 
+#' attribute \code{cumulative} set to \code{TRUE}.
 #'
 #' @seealso \code{\link{estimate}}, \code{\link{normalise}}, \code{\link{summary}}
 #'
@@ -31,6 +38,10 @@
 #' # compute impulse responses 2 years ahead
 #' irf           = compute_impulse_responses(posterior, horizon = 8)
 #' 
+#' # compute cumulative impulse responses 2 years ahead
+#' cirf          = compute_impulse_responses(posterior, horizon = 8, cumulative = TRUE)
+#' plot(cirf)
+#' 
 #' # workflow with the pipe |>
 #' ############################################################
 #' us_fiscal_lsuw |>
@@ -40,9 +51,10 @@
 #'   compute_impulse_responses(horizon = 8) -> ir
 #' 
 #' @export
-compute_impulse_responses <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   stopifnot("Argument horizon must be a positive integer number." = horizon > 0 & horizon %% 1 == 0)
   stopifnot("Argument standardise must be a logical value." = is.logical(standardise) & !is.na(standardise))
+  stopifnot("Argument cumulative must be a logical value." = isTRUE(cumulative) || isFALSE(cumulative))
   UseMethod("compute_impulse_responses", posterior)
 }
 
@@ -56,7 +68,7 @@ compute_impulse_responses <- function(posterior, horizon, standardise = FALSE) {
 #' \code{PosteriorBSVAR} obtained by running the \code{estimate} function.
 #' 
 #' @export
-compute_impulse_responses.PosteriorBSVAR <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVAR <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
 
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -65,11 +77,12 @@ compute_impulse_responses.PosteriorBSVAR <- function(posterior, horizon, standar
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
 
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
 
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
 
   return(irfs)
 }
@@ -101,7 +114,7 @@ compute_impulse_responses.PosteriorBSVAR <- function(posterior, horizon, standar
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVAREXH <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVAREXH <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -110,11 +123,12 @@ compute_impulse_responses.PosteriorBSVAREXH <- function(posterior, horizon, stan
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
   
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
   
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
   
   return(irfs)
 }
@@ -145,7 +159,7 @@ compute_impulse_responses.PosteriorBSVAREXH <- function(posterior, horizon, stan
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVARMSH <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVARMSH <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
 
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -154,11 +168,12 @@ compute_impulse_responses.PosteriorBSVARMSH <- function(posterior, horizon, stan
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
 
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
 
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
 
   return(irfs)
 }
@@ -191,7 +206,7 @@ compute_impulse_responses.PosteriorBSVARMSH <- function(posterior, horizon, stan
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVARHMSH <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVARHMSH <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -200,11 +215,12 @@ compute_impulse_responses.PosteriorBSVARHMSH <- function(posterior, horizon, sta
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
   
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
   
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
   
   return(irfs)
 }
@@ -238,7 +254,7 @@ compute_impulse_responses.PosteriorBSVARHMSH <- function(posterior, horizon, sta
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVARMIX <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVARMIX <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -247,11 +263,12 @@ compute_impulse_responses.PosteriorBSVARMIX <- function(posterior, horizon, stan
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
   
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
   
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
   
   return(irfs)
 }
@@ -285,7 +302,7 @@ compute_impulse_responses.PosteriorBSVARMIX <- function(posterior, horizon, stan
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVARSV <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVARSV <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -294,11 +311,12 @@ compute_impulse_responses.PosteriorBSVARSV <- function(posterior, horizon, stand
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
   
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
   
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
   
   return(irfs)
 }
@@ -329,7 +347,7 @@ compute_impulse_responses.PosteriorBSVARSV <- function(posterior, horizon, stand
 #'   compute_impulse_responses(horizon = 4) -> irfs
 #'   
 #' @export
-compute_impulse_responses.PosteriorBSVART <- function(posterior, horizon, standardise = FALSE) {
+compute_impulse_responses.PosteriorBSVART <- function(posterior, horizon, standardise = FALSE, cumulative = FALSE) {
   
   Y               = posterior$last_draw$data_matrices$Y
   posterior_B     = posterior$posterior$B
@@ -338,18 +356,23 @@ compute_impulse_responses.PosteriorBSVART <- function(posterior, horizon, standa
   p               = posterior$last_draw$p
   S               = dim(posterior_A)[3]
   
-  qqq             = .Call(`_bsvars_bsvars_ir`, posterior_B, posterior_A, horizon, p, standardise)
+  qqq             = .Call(`_bsvars_bsvars_ir_cumulative`, posterior_B, posterior_A, horizon, p, standardise, cumulative)
   
   irfs            = array(NA, c(N, N, horizon + 1, S), dimnames = list(rownames(Y), rownames(Y), 0:horizon, 1:S))
   for (s in 1:S) irfs[,,,s] = qqq[s][[1]]
   class(irfs)     = "PosteriorIR"
+  if (cumulative) attr(irfs, "cumulative") = TRUE
   
   return(irfs)
 }
 
 #' @export
 print.PosteriorIR <- function(x, ...) {
-  cat("Posterior draws of impulse responses\n")
+  if (isTRUE(attr(x, "cumulative"))) {
+    cat("Posterior draws of cumulative impulse responses\n")
+  } else {
+    cat("Posterior draws of impulse responses\n")
+  }
   cat("An array of dimensions:", paste(dim(x), collapse = " x "), "\n")
   invisible(x)
 }

@@ -66,6 +66,54 @@ arma::field<arma::cube> bsvars_ir (
 
 
 
+// Cumulative-aware entry points. bsvars_ir1() and bsvars_ir() above keep their
+// signatures, so packages compiled against earlier versions of bsvars keep working.
+// [[Rcpp::interfaces(cpp)]]
+// [[Rcpp::export]]
+arma::cube bsvars_ir1_cumulative (
+    arma::mat&    aux_B,              // (N, N)
+    arma::mat&    aux_A,              // (N, K)
+    const int     horizon,
+    const int     p,
+    const bool    standardise = false,
+    const bool    cumulative = false
+) {
+  
+  cube            aux_irfs = bsvars_ir1( aux_B, aux_A, horizon, p, standardise );
+  
+  if ( cumulative ) {
+    for (int h=1; h<horizon + 1; h++) {
+      aux_irfs.slice(h) += aux_irfs.slice(h - 1);
+    } // END h loop
+  }
+  
+  return aux_irfs;
+} // END bsvars_ir1_cumulative
+
+
+// [[Rcpp::interfaces(cpp)]]
+// [[Rcpp::export]]
+arma::field<arma::cube> bsvars_ir_cumulative (
+    arma::cube&   posterior_B,        // (N, N, S)
+    arma::cube&   posterior_A,        // (N, K, S)
+    const int     horizon,
+    const int     p,
+    const bool    standardise = false,
+    const bool    cumulative = false
+) {
+  
+  const int       S = posterior_B.n_slices;
+  field<cube>     irfs(S);
+  
+  for (int s=0; s<S; s++) {
+    irfs(s)             = bsvars_ir1_cumulative( posterior_B.slice(s), posterior_A.slice(s), horizon, p, standardise, cumulative );
+  } // END s loop
+  
+  return irfs;
+} // END bsvars_ir_cumulative
+
+
+
 // [[Rcpp::interfaces(cpp,r)]]
 // [[Rcpp::export]]
 arma::field<arma::cube> bsvars_fevd_homosk (

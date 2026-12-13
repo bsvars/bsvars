@@ -23,6 +23,26 @@ arma::field<arma::cube> bsvars_ir (
 );
 
 
+arma::cube bsvars_ir1_cumulative (
+    arma::mat&    aux_B,              // (N, N)
+    arma::mat&    aux_A,              // (N, K)
+    const int     horizon,
+    const int     p,
+    const bool    standardise = false,
+    const bool    cumulative = false
+);
+
+
+arma::field<arma::cube> bsvars_ir_cumulative (
+    arma::cube&   posterior_B,        // (N, N, S)
+    arma::cube&   posterior_A,        // (N, K, S)
+    const int     horizon,
+    const int     p,
+    const bool    standardise = false,
+    const bool    cumulative = false
+);
+
+
 arma::field<arma::cube> bsvars_fevd_homosk (
     arma::field<arma::cube>&    posterior_irf   // output of bsvars_irf
 );

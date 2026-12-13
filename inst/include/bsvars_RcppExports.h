@@ -88,6 +88,48 @@ namespace bsvars {
         return Rcpp::as<arma::field<arma::cube> >(rcpp_result_gen);
     }
 
+    inline arma::cube bsvars_ir1_cumulative(arma::mat& aux_B, arma::mat& aux_A, const int horizon, const int p, const bool standardise = false, const bool cumulative = false) {
+        typedef SEXP(*Ptr_bsvars_ir1_cumulative)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+        static Ptr_bsvars_ir1_cumulative p_bsvars_ir1_cumulative = NULL;
+        if (p_bsvars_ir1_cumulative == NULL) {
+            validateSignature("arma::cube(*bsvars_ir1_cumulative)(arma::mat&,arma::mat&,const int,const int,const bool,const bool)");
+            p_bsvars_ir1_cumulative = (Ptr_bsvars_ir1_cumulative)R_GetCCallable("bsvars", "_bsvars_bsvars_ir1_cumulative");
+        }
+        RObject rcpp_result_gen;
+        {
+            RNGScope RCPP_rngScope_gen;
+            rcpp_result_gen = p_bsvars_ir1_cumulative(Shield<SEXP>(Rcpp::wrap(aux_B)), Shield<SEXP>(Rcpp::wrap(aux_A)), Shield<SEXP>(Rcpp::wrap(horizon)), Shield<SEXP>(Rcpp::wrap(p)), Shield<SEXP>(Rcpp::wrap(standardise)), Shield<SEXP>(Rcpp::wrap(cumulative)));
+        }
+        if (rcpp_result_gen.inherits("interrupted-error"))
+            throw Rcpp::internal::InterruptedException();
+        if (Rcpp::internal::isLongjumpSentinel(rcpp_result_gen))
+            throw Rcpp::LongjumpException(rcpp_result_gen);
+        if (rcpp_result_gen.inherits("try-error"))
+            throw Rcpp::exception(Rcpp::as<std::string>(rcpp_result_gen).c_str());
+        return Rcpp::as<arma::cube >(rcpp_result_gen);
+    }
+
+    inline arma::field<arma::cube> bsvars_ir_cumulative(arma::cube& posterior_B, arma::cube& posterior_A, const int horizon, const int p, const bool standardise = false, const bool cumulative = false) {
+        typedef SEXP(*Ptr_bsvars_ir_cumulative)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+        static Ptr_bsvars_ir_cumulative p_bsvars_ir_cumulative = NULL;
+        if (p_bsvars_ir_cumulative == NULL) {
+            validateSignature("arma::field<arma::cube>(*bsvars_ir_cumulative)(arma::cube&,arma::cube&,const int,const int,const bool,const bool)");
+            p_bsvars_ir_cumulative = (Ptr_bsvars_ir_cumulative)R_GetCCallable("bsvars", "_bsvars_bsvars_ir_cumulative");
+        }
+        RObject rcpp_result_gen;
+        {
+            RNGScope RCPP_rngScope_gen;
+            rcpp_result_gen = p_bsvars_ir_cumulative(Shield<SEXP>(Rcpp::wrap(posterior_B)), Shield<SEXP>(Rcpp::wrap(posterior_A)), Shield<SEXP>(Rcpp::wrap(horizon)), Shield<SEXP>(Rcpp::wrap(p)), Shield<SEXP>(Rcpp::wrap(standardise)), Shield<SEXP>(Rcpp::wrap(cumulative)));
+        }
+        if (rcpp_result_gen.inherits("interrupted-error"))
+            throw Rcpp::internal::InterruptedException();
+        if (Rcpp::internal::isLongjumpSentinel(rcpp_result_gen))
+            throw Rcpp::LongjumpException(rcpp_result_gen);
+        if (rcpp_result_gen.inherits("try-error"))
+            throw Rcpp::exception(Rcpp::as<std::string>(rcpp_result_gen).c_str());
+        return Rcpp::as<arma::field<arma::cube> >(rcpp_result_gen);
+    }
+
     inline arma::field<arma::cube> bsvars_fevd_homosk(arma::field<arma::cube>& posterior_irf) {
         typedef SEXP(*Ptr_bsvars_fevd_homosk)(SEXP);
         static Ptr_bsvars_fevd_homosk p_bsvars_fevd_homosk = NULL;

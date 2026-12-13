@@ -4,7 +4,12 @@
 \alias{compute_impulse_responses.PosteriorBSVARSV}
 \title{Computes posterior draws of impulse responses}
 \usage{
-\method{compute_impulse_responses}{PosteriorBSVARSV}(posterior, horizon, standardise = FALSE)
+\method{compute_impulse_responses}{PosteriorBSVARSV}(
+  posterior,
+  horizon,
+  standardise = FALSE,
+  cumulative = FALSE
+)
 }
 \arguments{
 \item{posterior}{posterior estimation outcome - an object of class 
@@ -15,10 +20,18 @@
 \item{standardise}{a logical value. If \code{TRUE}, the impulse responses are standardised 
 so that the variables' own shocks at horizon 0 are equal to 1. Otherwise, the parameter estimates 
 determine this magnitude.}
+
+\item{cumulative}{a logical value. If \code{TRUE}, the cumulative impulse 
+responses are returned, that is, for each posterior draw, the impulse 
+responses summed over horizons from 0 to \code{h}. For variables in first 
+differences, these are the impulse responses of their levels. Standardisation 
+with \code{standardise = TRUE} applies at horizon 0 before cumulating.}
 }
 \value{
 An object of class PosteriorIR, that is, an \code{NxNx(horizon+1)xS} array with attribute PosteriorIR 
-containing \code{S} draws of the impulse responses.
+containing \code{S} draws of the impulse responses. If \code{cumulative = TRUE}, 
+the array contains the draws of the cumulative impulse responses and has the 
+attribute \code{cumulative} set to \code{TRUE}.
 }
 \description{
 Each of the draws from the posterior estimation of models from 
