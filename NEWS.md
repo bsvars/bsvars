@@ -7,6 +7,7 @@ Have a question, or suggestion, or wanna get in touch? Email us at [contact\@bsv
 1. Corrected stochastic-volatility auxiliary kernels as proposed by [Fei Shang](https://github.com/lcq110) in PR [#160](https://github.com/bsvars/bsvars/pull/160)
 2. Included data set from [Shang & Woźniak (2026)](https://doi.org/10.48550/arXiv.2603.16035) by [Fei Shang](https://github.com/lcq110) in PR [#164](https://github.com/bsvars/bsvars/pull/164)
 3. Added `compute_conditional_covariance()` for in-sample reduced-form innovation covariance matrices.
+4. `compute_variance_decompositions()` and `compute_historical_decompositions()` now use the impulse responses to unit-variance structural shocks, consistent with the structural shocks and their variances. They previously used impulse responses standardised to a unit on-impact response, so the variance shares did not match the forecast error variances and the historical decompositions did not add up to the data.
 
 # bsvars 4.0
 
