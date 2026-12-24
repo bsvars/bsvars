@@ -206,3 +206,17 @@ expect_equal(
   sum(fevd[1,,1,1]), 100,
   info = "compute_variance_decompositions in a hmsh model: sum to 100%."
 )
+
+
+# variance decompositions match the forecast error variance computed from the impulse responses
+set.seed(1)
+suppressMessages(
+  post_fevd           <- estimate(specify_bsvar$new(us_fiscal_lsuw, p = 2), S = 3, show_progress = FALSE)
+)
+fevd_h              <- compute_variance_decompositions(post_fevd, horizon = 4)
+irf_h               <- compute_impulse_responses(post_fevd, horizon = 4)
+contrib_h           <- apply(irf_h[,,, 2]^2, 1:2, sum)
+expect_equal(
+  unname(fevd_h[,, 5, 2]), unname(100 * contrib_h / rowSums(contrib_h)), tolerance = 1e-8,
+  info = "compute_variance_decompositions: shares of the forecast error variance implied by the impulse responses."
+)
